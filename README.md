@@ -26,8 +26,10 @@ Para manter a conformidade de confidencialidade e segurança, todos os sistemas 
 
 ---
 
-## 🔄 Fluxo no Power Automate
-![Imagem automação](images/Fluxo_Power_Automate.png)
+## 📊 Portal PayMonitor Ops
+![alt text](images/PayMonitor_Core.png)
+
+---
 
 ## ⚙️ Regras de Negócio e Escalonamento
 
@@ -36,7 +38,7 @@ Para manter a conformidade de confidencialidade e segurança, todos os sistemas 
 Antes de avaliar serviços individuais, o sistema monitora a saúde e atualização do próprio portal central:
 
 * **Métrica Avaliada:** Diferença entre a hora atual ($T_{atual}$) e a coluna `Atualização PayMonitor` ($T_{PayMonitor}$).
-* **Regra de Atraso:** Se $T_{atual} - T_{PayMonitor} > 2\text{ horas}$, o portal é considerado **desatualizado**.
+* **Regra de Atraso:** Se $T_{atual} - T_{PayMonitor} > 3\text{ horas}$, o portal é considerado **desatualizado**.
 * **Ação Executada:** Abertura automática de chamado via API para notificar a equipe de Infraestrutura/NOC indicando quais bases estão desfasadas.
 * **Precedência de Execução:** A verificação dos serviços de pagamento individuais (ex: `PIX_SETTLEMENT_CORE`) **somente é acionada se a coluna do `PayMonitor Core` estiver atualizada**.
 
@@ -46,7 +48,7 @@ Antes de avaliar serviços individuais, o sistema monitora a saúde e atualizaç
 
 Quando a base central está normalizada, o Python calcula o gap de atualização do módulo Pix:
 
-* **Gatilho de Incidente:** A coluna `Atualização Legado` do Pix está atrasada em **4 horas ou mais** em relação à coluna `Atualização PayMonitor` ($T_{PayMonitor} - T_{Legado} \ge 4h$).
+* **Gatilho de Incidente:** A coluna `Atualização Legado` do Pix está atrasada em **2 horas ou mais** em relação à coluna `Atualização PayMonitor` ($T_{PayMonitor} - T_{Legado} \ge 2h$).
 
 Ao identificar essa inconsistência, é acionada a **Régua de Escalonamento Automático**:
 
@@ -56,7 +58,7 @@ Ao identificar essa inconsistência, é acionada a **Régua de Escalonamento Aut
 
 #### 🟠 Nível 2 — Escalonamento para Coordenação (1h sem solução)
 * Se em **1 hora** após o Nível 1 o incidente permanecer aberto:
-  * Envio de **Cartão Adaptativo** no Teams solicitando posicionamento.
+  * Envio de **Cartão Adaptativo** no Teams solicitando abertura de ticket.
   * Atualização do status do registro no banco de incidentes.
   * Disparo de e-mail de alerta com alta prioridade acionando o **Coordenador de Plantão**.
 
@@ -83,3 +85,7 @@ Ao identificar essa inconsistência, é acionada a **Régua de Escalonamento Aut
                         ├── Case Nível 1: Mensagem Teams N1 + Inserção Banco ITSM
                         ├── Case Nível 2: Cartão Adaptativo + E-mail Coordenador
                         └── Case Nível 3: E-mail Gerência Executiva + Alerta Máximo
+```
+
+## 🔄 Fluxo do Power Automate
+![Imagem automação](images/Fluxo_Power_Automate.png)
